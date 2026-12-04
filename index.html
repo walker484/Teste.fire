@@ -7,30 +7,45 @@
     <style>
         * {margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
         body {background:#f0f2f5; padding:20px; max-width:600px; margin:0 auto;}
-        h1 {text-align:center; color:#1a202c; margin-bottom:25px;}
+        h1 {text-align:center; color:#1a202c; margin-bottom:25px; font-size:1.5rem;}
         .card {background:white; padding:20px; border-radius:10px; margin-bottom:15px; box-shadow:0 2px 6px rgba(0,0,0,0.08);}
         h2 {font-size:1.1rem; margin-bottom:12px; color:#2d3748;}
         input {width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:6px; font-size:1rem;}
-        button {width:100%; padding:12px; background:#3182ce; color:white; border:none; border-radius:6px; font-size:1rem; cursor:pointer; font-weight:bold;}
+        button {width:100%; padding:12px; background:#3182ce; color:white; border:none; border-radius:6px; font-size:1rem; cursor:pointer; font-weight:bold; margin-bottom:8px;}
         button:hover {background:#2b6cb0;}
+        button.verde {background:#2f855a;}
+        button.verde:hover {background:#276749;}
+        button.laranja {background:#ed8936;}
+        button.laranja:hover {background:#dd6b20;}
         .total {font-size:2rem; font-weight:bold; color:#2f855a; text-align:center; padding:15px;}
         .item {padding:10px 0; border-bottom:1px solid #eee;}
         .item:last-child {border-bottom:none;}
         .valor {font-weight:bold; color:#2b6cb0;}
         .data {font-size:0.8rem; color:#718096; margin-top:4px;}
         .sucesso {background:#c6f6d5; color:#22543d; padding:10px; border-radius:6px; margin-top:10px; display:none; text-align:center;}
+        .aviso {background:#fef5e7; color:#744210; padding:10px; border-radius:6px; margin:10px 0; display:none; text-align:center;}
+        .preview {max-width:100%; margin:10px 0; border-radius:6px; display:none;}
+        .divisor {text-align:center; margin:15px 0; color:#718096; font-size:0.9rem;}
     </style>
 </head>
 <body>
 
     <h1>📊 Walker Mídia — Contabilidade</h1>
 
-    <!-- SALVAR NOVO -->
+    <!-- ENVIAR FOTO -->
     <div class="card">
-        <h2>➕ Novo Lançamento</h2>
+        <h2>📸 1. Enviar Comprovante da Galeria</h2>
+        <input type="file" id="arquivoFoto" accept="image/*">
+        <img id="previewImagem" class="preview" alt="Pré-visualização">
+        <button class="laranja" onclick="lerComprovante()">🔍 Ler Valor da Foto</button>
+        <div id="msgAviso" class="aviso"></div>
+        
+        <div class="divisor">— OU —</div>
+        
+        <h2>✏️ 2. Digitar Manualmente</h2>
         <input type="text" id="valor" placeholder="Valor (ex: 150,90)">
         <input type="text" id="descricao" placeholder="Descrição (ex: Pagamento recebido)">
-        <button onclick="salvar()">💾 Salvar</button>
+        <button class="verde" onclick="salvar()">💾 Salvar Lançamento</button>
         <div id="msgSucesso" class="sucesso">✅ Salvo com sucesso!</div>
     </div>
 
@@ -46,9 +61,10 @@
         <div id="lista"></div>
     </div>
 
-    <!-- Firebase -->
+    <!-- Firebase + OCR -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
