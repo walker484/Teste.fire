@@ -1,64 +1,54 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Teste Firebase Walker Mídia</title>
-<style>
-body{font-family:Arial;background:#f4f4f4;padding:20px}
-main{background:white;padding:20px;border-radius:12px;max-width:450px;margin:auto}
-button{background:#174ea6;color:white;border:0;padding:15px;width:100%;border-radius:8px;font-size:16px}
-#resultado{margin-top:20px;overflow-wrap:anywhere}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Walker Mídia — Contabilidade PIX</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    
+    <!-- OCR — Ler texto da imagem -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body>
-<main>
-<h2>WALKER MÍDIA</h2>
-<h3>Teste Firebase</h3>
-<p>Projeto: walker-midia</p>
-<button id="teste">INICIAR TESTE</button>
-<div id="resultado">Aguardando...</div>
-</main>
+    <div class="container">
+        <header>
+            <h1>📊 Contabilidade — Comprovantes PIX</h1>
+            <p>Walker Mídia</p>
+        </header>
 
-<script type="module">
-import { db } from "./firebase.js";
-import {
- collection, addDoc, getDoc, doc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+        <!-- Área de Envio -->
+        <section class="upload-box">
+            <h2>📤 Enviar Comprovante</h2>
+            <input type="file" id="arquivoComprovante" accept="image/*">
+            <button id="btnProcessar">🔍 Ler Comprovante</button>
+            <div id="status" class="status"></div>
+        </section>
 
-const resultado=document.getElementById("resultado");
+        <!-- Resultado da Leitura -->
+        <section class="resultado" id="resultado" style="display:none">
+            <h3>✅ Valor Detectado</h3>
+            <div class="valor-destacado" id="valorLido">R$ 0,00</div>
+            <input type="text" id="descricao" placeholder="Descrição da despesa/receita">
+            <button id="btnSalvar">💾 Salvar no Firebase</button>
+        </section>
 
-document.getElementById("teste").onclick=async()=>{
- resultado.innerHTML="Testando...";
- try{
-  const registro=await addDoc(collection(db,"teste_conexao"),{
-   sistema:"WALKER MIDIA",
-   teste:"Conexao Firebase",
-   data:serverTimestamp()
-  });
+        <!-- Resumo Geral -->
+        <section class="resumo">
+            <h2>💰 Total Registrado</h2>
+            <div class="valor-total" id="valorTotal">R$ 0,00</div>
+        </section>
 
-  const leitura=await getDoc(doc(db,"teste_conexao",registro.id));
+        <!-- Lista de Comprovantes -->
+        <section class="lista">
+            <h2>📋 Comprovantes</h2>
+            <div id="listaComprovantes"></div>
+        </section>
+    </div>
 
-  if(leitura.exists()){
-   resultado.innerHTML=`
-   <h3 style="color:green">TESTE APROVADO!</h3>
-   <p>Firebase: conectado</p>
-   <p>Gravação: funcionando</p>
-   <p>Leitura: funcionando</p>
-   <p>ID: ${registro.id}</p>
-   `;
-  }else{
-   resultado.innerHTML="Gravação realizada, mas leitura falhou.";
-  }
- }catch(erro){
-  resultado.innerHTML=`
-  <h3 style="color:red">ERRO</h3>
-  <p>${erro.code || ""}</p>
-  <p>${erro.message}</p>
-  `;
- }
-};
-</script>
+    <script src="app.js"></script>
 </body>
 </html>
