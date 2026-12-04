@@ -3,52 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Walker Mídia — Contabilidade PIX</title>
-    <link rel="stylesheet" href="style.css">
-    
+    <title>Walker Mídia — Contabilidade</title>
+    <style>
+        * {margin:0; padding:0; box-sizing:border-box; font-family:Arial, sans-serif;}
+        body {background:#f0f2f5; padding:20px; max-width:600px; margin:0 auto;}
+        h1 {text-align:center; color:#1a202c; margin-bottom:25px;}
+        .card {background:white; padding:20px; border-radius:10px; margin-bottom:15px; box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+        h2 {font-size:1.1rem; margin-bottom:12px; color:#2d3748;}
+        input {width:100%; padding:10px; margin-bottom:10px; border:1px solid #ddd; border-radius:6px; font-size:1rem;}
+        button {width:100%; padding:12px; background:#3182ce; color:white; border:none; border-radius:6px; font-size:1rem; cursor:pointer; font-weight:bold;}
+        button:hover {background:#2b6cb0;}
+        .total {font-size:2rem; font-weight:bold; color:#2f855a; text-align:center; padding:15px;}
+        .item {padding:10px 0; border-bottom:1px solid #eee;}
+        .item:last-child {border-bottom:none;}
+        .valor {font-weight:bold; color:#2b6cb0;}
+        .data {font-size:0.8rem; color:#718096; margin-top:4px;}
+        .sucesso {background:#c6f6d5; color:#22543d; padding:10px; border-radius:6px; margin-top:10px; display:none; text-align:center;}
+    </style>
+</head>
+<body>
+
+    <h1>📊 Walker Mídia — Contabilidade</h1>
+
+    <!-- SALVAR NOVO -->
+    <div class="card">
+        <h2>➕ Novo Lançamento</h2>
+        <input type="text" id="valor" placeholder="Valor (ex: 150,90)">
+        <input type="text" id="descricao" placeholder="Descrição (ex: Pagamento recebido)">
+        <button onclick="salvar()">💾 Salvar</button>
+        <div id="msgSucesso" class="sucesso">✅ Salvo com sucesso!</div>
+    </div>
+
+    <!-- TOTAL -->
+    <div class="card">
+        <h2>💰 Total Acumulado</h2>
+        <div class="total" id="total">R$ 0,00</div>
+    </div>
+
+    <!-- LISTA -->
+    <div class="card">
+        <h2>📋 Histórico</h2>
+        <div id="lista"></div>
+    </div>
+
     <!-- Firebase -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-    
-    <!-- OCR — Ler texto da imagem -->
-    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
-</head>
-<body>
-    <div class="container">
-        <header>
-            <h1>📊 Contabilidade — Comprovantes PIX</h1>
-            <p>Walker Mídia</p>
-        </header>
-
-        <!-- Área de Envio -->
-        <section class="upload-box">
-            <h2>📤 Enviar Comprovante</h2>
-            <input type="file" id="arquivoComprovante" accept="image/*">
-            <button id="btnProcessar">🔍 Ler Comprovante</button>
-            <div id="status" class="status"></div>
-        </section>
-
-        <!-- Resultado da Leitura -->
-        <section class="resultado" id="resultado" style="display:none">
-            <h3>✅ Valor Detectado</h3>
-            <div class="valor-destacado" id="valorLido">R$ 0,00</div>
-            <input type="text" id="descricao" placeholder="Descrição da despesa/receita">
-            <button id="btnSalvar">💾 Salvar no Firebase</button>
-        </section>
-
-        <!-- Resumo Geral -->
-        <section class="resumo">
-            <h2>💰 Total Registrado</h2>
-            <div class="valor-total" id="valorTotal">R$ 0,00</div>
-        </section>
-
-        <!-- Lista de Comprovantes -->
-        <section class="lista">
-            <h2>📋 Comprovantes</h2>
-            <div id="listaComprovantes"></div>
-        </section>
-    </div>
-
     <script src="app.js"></script>
 </body>
 </html>
