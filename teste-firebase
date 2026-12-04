@@ -1,1 +1,129 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste Walker Mídia</title>
+<style>
+body{font-family:Arial;background:#f2f3f5;padding:20px;color:#222}
+main{max-width:500px;margin:30px auto;background:white;padding:22px;border-radius:12px}
+h2{color:#174ea6}
+button{width:100%;padding:15px;background:#174ea6;color:white;border:0;border-radius:8px;font-size:16px}
+.resultado{padding:12px;background:#f4f4f4;border-radius:8px;margin-top:12px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h2>WALKER MÍDIA</h2>
+<p>Diagnóstico Firebase e plano Blaze</p>
+<button id="iniciar">INICIAR TESTE</button>
+<div id="resultado"></div>
+</main>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
+import {
+ getFirestore, collection, addDoc, getDoc,
+ doc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+import {
+ getStorage, ref, uploadBytes, deleteObject
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-storage.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyDsZUHfZ7EBatnMwwR4FKgPWLjZybIm9KI",
+ authDomain: "walker-midia.firebaseapp.com",
+ databaseURL: "https://walker-midia-default-rtdb.firebaseio.com",
+ projectId: "walker-midia",
+ storageBucket: "walker-midia.firebasestorage.app",
+ messagingSenderId: "223143706690",
+ appId: "1:223143706690:web:3c9e81a0d21173a59caddb"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const storage = getStorage(app);
+
+const resultado = document.getElementById("resultado");
+
+function mostrar(titulo, texto, cor){
+ const div = document.createElement("div");
+ div.className = "resultado";
+ const strong = document.createElement("strong");
+ strong.style.color = cor;
+ strong.textContent = titulo;
+ const p = document.createElement("p");
+ p.textContent = texto;
+ div.append(strong,p);
+ resultado.appendChild(div);
+}
+
+document.getElementById("iniciar").onclick = async () => {
+ resultado.innerHTML = "";
+ const botao = document.getElementById("iniciar");
+ botao.disabled = true;
+ botao.textContent = "TESTANDO...";
+
+ mostrar("Firebase", "Aplicativo inicializado.", "green");
+
+ // TESTE FIRESTORE
+ try {
+  const registro = await addDoc(
+   collection(db, "teste_conexao"),
+   {
+    sistema: "WALKER MIDIA",
+    teste: "Teste de leitura e gravacao",
+    data: serverTimestamp()
+   }
+  );
+
+  const leitura = await getDoc(
+   doc(db, "teste_conexao", registro.id)
+  );
+
+  if(leitura.exists()){
+   mostrar("Firestore: APROVADO",
+   "Gravação e leitura funcionando. ID: " + registro.id,
+   "green");
+  }else{
+   mostrar("Firestore: FALHOU",
+   "O registro não foi encontrado.",
+   "red");
+  }
+ } catch(e) {
+  mostrar("Firestore: ERRO",
+  e.code + " - " + e.message, "red");
+ }
+
+ // TESTE STORAGE
+ try {
+  const caminho = "teste_blaze/teste-" + Date.now() + ".txt";
+  const arquivo = ref(storage, caminho);
+
+  await uploadBytes(
+   arquivo,
+   new Blob(["Teste Walker Midia"], {type:"text/plain"})
+  );
+
+  await deleteObject(arquivo);
+
+  mostrar("Storage: APROVADO",
+  "Upload e exclusão de arquivo funcionando.",
+  "green");
+
+ } catch(e) {
+  mostrar("Storage: ERRO",
+  e.code + " - " + e.message, "red");
+ }
+
+ botao.disabled = false;
+ botao.textContent = "TESTAR NOVAMENTE";
+};
+</script>
+</body>
+</html>
+
