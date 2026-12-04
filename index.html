@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walker Mídia - Comprovantes PIX</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f6f9;
+ color:#222;
+}
+header{
+ background:#111;
+ color:#d5ad55;
+ padding:22px;
+ text-align:center;
+}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;color:#ddd}
+main{max-width:700px;margin:20px auto;padding:15px}
+.card{
+ background:white;
+ padding:18px;
+ border-radius:12px;
+ margin-bottom:16px;
+ box-shadow:0 2px 8px #0000000d;
+}
+h2{font-size:19px;margin-top:0}
+button{
+ border:0;
+ border-radius:8px;
+ padding:13px;
+ cursor:pointer;
+ font-size:15px;
+}
+.primary{
+ background:#b58a35;
+ color:white;
+ width:100%;
+ font-weight:bold;
+}
+input{
+ width:100%;
+ padding:13px;
+ border:1px solid #ddd;
+ border-radius:8px;
+ margin:8px 0 13px;
+ font-size:15px;
+}
+.total{
+ background:#111;
+ color:#d5ad55;
+ padding:22px;
+ border-radius:10px;
+ text-align:center;
+}
+.total strong{font-size:28px}
+.item{
+ border-bottom:1px solid #eee;
+ padding:13px 0;
+}
+.item:last-child{border:0}
+.item button{
+ background:#eee;
+ margin-top:8px;
+ padding:8px 12px;
+}
+small{color:#777}
+#lista{margin-top:10px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>WALKER MÍDIA</h1>
+<p>Controle de Comprovantes PIX</p>
+</header>
+
+<main>
+
+<div class="card">
+<h2>Enviar comprovante</h2>
+
+<label>Escolher foto da galeria</label>
+<input type="file" id="foto" accept="image/*">
+
+<label>Descrição</label>
+<input type="text" id="descricao"
+placeholder="Ex: Pagamento cliente">
+
+<label>Valor do comprovante (R$)</label>
+<input type="number" id="valor"
+placeholder="0,00" step="0.01" min="0">
+
+<label>Data</label>
+<input type="date" id="data">
+
+<button class="primary" onclick="adicionar()">
+CADASTRAR COMPROVANTE
+</button>
+</div>
+
+<div class="total">
+<p>Total dos comprovantes cadastrados</p>
+<strong id="total">R$ 0,00</strong>
+</div>
+
+<div class="card">
+<h2>Pesquisar comprovantes</h2>
+<input type="search" id="pesquisa"
+placeholder="Pesquisar descrição..."
+oninput="mostrar()">
+
+<div id="lista">
+Nenhum comprovante cadastrado.
+</div>
+</div>
+
+</main>
+
+<script>
+let comprovantes = [];
+
+function dinheiro(valor){
+ return Number(valor).toLocaleString('pt-BR',{
+ style:'currency',
+ currency:'BRL'
+ });
+}
+
+function adicionar(){
+ const foto = document.getElementById('foto').files[0];
+ const descricao = document.getElementById('descricao').value.trim();
+ const valor = Number(document.getElementById('valor').value);
+ const data = document.getElementById('data').value;
+
+ if(!foto){
+  alert('Escolha a foto do comprovante.');
+  return;
+ }
+
+ if(!descricao || !valor || valor <= 0 || !data){
+  alert('Preencha descrição, valor e data.');
+  return;
+ }
+
+ const leitor = new FileReader();
+
+ leitor.onload = function(e){
+  const registro = {
+   id: Date.now(),
+   descricao,
+   valor,
+   data,
+   foto: e.target.result
+  };
+
+  comprovantes.push(registro);
+  salvarLocal();
+  mostrar();
+
+  document.getElementById('foto').value='';
+  document.getElementById('descricao').value='';
+  document.getElementById('valor').value='';
+  document.getElementById('data').value='';
+
+  alert('Comprovante cadastrado neste navegador!');
+ };
+
+ leitor.readAsDataURL(foto);
+}
+
+function salvarLocal(){
+ try{
+  localStorage.setItem(
+   'walker_comprovantes',
+   JSON.stringify(comprovantes)
+  );
+ }catch(e){
+  alert('Armazenamento local cheio. Precisamos configurar o Firebase Storage.');
+ }
+}
+
+function mostrar(){
+ const lista = document.getElementById('lista');
+ const busca = document.getElementById('pesquisa').value.toLowerCase();
+
+ const filtrados = comprovantes.filter(c=>
+  c.descricao.toLowerCase().includes(busca)
+ );
+
+ lista.innerHTML='';
+
+ let soma = 0;
+
+ filtrados.forEach(c=>{
+  soma += c.valor;
+
+  const item = document.createElement('div');
+  item.className='item';
+
+  const titulo = document.createElement('strong');
+  titulo.textContent = c.descricao;
+
+  const detalhe = document.createElement('p');
+  detalhe.textContent = dinheiro(c.valor) + ' | ' + c.data;
+
+  const imagem = document.createElement('img');
+  imagem.src = c.foto;
+  imagem.alt = 'Comprovante PIX';
+  imagem.style.width = '100%';
+  imagem.style.maxHeight = '220px';
+  imagem.style.objectFit = 'contain';
+
+  const excluir = document.createElement('button');
+  excluir.textContent = 'Excluir';
+  excluir.onclick = ()=>remover(c.id);
+
+  item.append(titulo, detalhe, imagem, excluir);
+  lista.appendChild(item);
+ });
+
+ if(filtrados.length===0){
+  lista.textContent='Nenhum comprovante encontrado.';
+ }
+
+ document.getElementById('total').textContent=dinheiro(soma);
+}
+
+function remover(id){
+ if(!confirm('Deseja excluir este comprovante?'))return;
+
+ comprovantes = comprovantes.filter(c=>c.id!==id);
+ salvarLocal();
+ mostrar();
+}
+
+try{
+ const dados = localStorage.getItem('walker_comprovantes');
+ comprovantes = dados ? JSON.parse(dados) : [];
+}catch(e){
+ comprovantes=[];
+}
+
+mostrar();
+</script>
+
+</body>
+</html>
